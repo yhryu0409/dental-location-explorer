@@ -10,7 +10,7 @@ The screenshot shows one candidate in Ulsan. Counts express resident-equivalents
 
 | Page | Question | Inputs |
 | :--- | :--- | :--- |
-| [Offline Site Lab](../../docs/site-lab.html) | Does a nearby housing development change which site ranks first? | Embedded synthetic city. Open the [download](https://github.com/yhryu0409/dental-location-explorer/releases/download/v0.2.0/site-lab.html) directly. |
+| [Offline Site Lab](../../docs/site-lab.html) | Does a nearby housing development change which site ranks first? | Embedded synthetic city. Open the [download](https://github.com/yhryu0409/dental-location-explorer/releases/latest/download/site-lab.html) directly. |
 | `/` | Where does the candidate’s score come from? | Base release and origin matrices |
 | `/strategy.html` | Which areas remain attractive under local or growth assumptions? | Regional strategy releases |
 | `/destination.html` | How strongly do destination hubs redirect demand? | Cluster and destination inputs, plus optional supplementary points |

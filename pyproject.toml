@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dental-market-analysis"
-version = "0.2.0"
+version = "0.2.1"
 description = "Dental clinic location analysis and reproducible data pipelines for South Korea"
 readme = "README.md"
 requires-python = ">=3.9"

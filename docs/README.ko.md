@@ -1,6 +1,6 @@
 ![Dental Location Explorer — 전국 치과 개원 입지 분석과 가상 도시의 인구 변화 시뮬레이션](images/cover.svg)
 
-[**인터랙티브 데모 내려받기 ↓**](https://github.com/yhryu0409/dental-location-explorer/releases/download/v0.2.0/site-lab.html)　·　[English](../README.md)　·　[산정 방법](methods.md)　·　[전국 지도](../tools/location_explorer/README.md)
+[**인터랙티브 데모 내려받기 ↓**](https://github.com/yhryu0409/dental-location-explorer/releases/latest/download/site-lab.html)　·　[English](../README.md)　·　[산정 방법](methods.md)　·　[전국 지도](../tools/location_explorer/README.md)
 
 # 어디에 개원하면 유리할까?
 

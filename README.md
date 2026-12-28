@@ -1,7 +1,7 @@
 ![Dental Location Explorer — South Korea. The map compares three fictional sites before and after new housing near C.](docs/images/cover.svg)
 
 <p align="center">
-  <a href="https://github.com/yhryu0409/dental-location-explorer/releases/download/v0.2.0/site-lab.html"><strong>Download the interactive demo ↓</strong></a>
+  <a href="https://github.com/yhryu0409/dental-location-explorer/releases/latest/download/site-lab.html"><strong>Download the interactive demo ↓</strong></a>
   &nbsp; · &nbsp; <a href="docs/README.ko.md">한국어</a>
   &nbsp; · &nbsp; <a href="docs/methods.md">Model &amp; validation</a>
   &nbsp; · &nbsp; <a href="tools/location_explorer/README.md">National map</a>
@@ -11,7 +11,7 @@
 
 ## One housing development changes the ranking
 
-Open [`site-lab.html`](https://github.com/yhryu0409/dental-location-explorer/releases/download/v0.2.0/site-lab.html) in a browser. The map, model outputs and English and Korean controls travel together in one offline file. No setup or API keys.
+Open [`site-lab.html`](https://github.com/yhryu0409/dental-location-explorer/releases/latest/download/site-lab.html) in a browser. The map, model outputs and English and Korean controls travel together in one offline file. No setup or API keys.
 
 Select **C · East Bank** and switch on **+6,000 near C**. Central Station starts with the largest share. Housing near East Bank pushes it from third to first, even with the same nine existing clinics.
 

@@ -50,6 +50,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 0
+          git for-each-ref --format='%(contents)' "$GITHUB_REF" > "$RUNNER_TEMP/notes.md"
+          test -s "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" docs/site-lab.html \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --notes-from-tag \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "$RUNNER_TEMP/notes.md" \
             --title "Dental Location Explorer $GITHUB_REF_NAME"

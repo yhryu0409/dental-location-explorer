@@ -1,4 +1,4 @@
-[← Project](../README.md)　·　[한국어](README.ko.md)　·　[Download Site Lab](https://github.com/yhryu0409/dental-location-explorer/releases/download/v0.2.0/site-lab.html)
+[← Project](../README.md)　·　[한국어](README.ko.md)　·　[Download Site Lab](https://github.com/yhryu0409/dental-location-explorer/releases/latest/download/site-lab.html)
 
 # How much demand reaches one new dentist?
 
