@@ -100,6 +100,16 @@ class Model:
         self._destination_demand_lock = threading.Lock()
         self._destination_wide = None
         self._destination_wide_lock = threading.Lock()
+        self._expanded = None
+        self._expanded_lock = threading.Lock()
+
+    def expanded(self):
+        from expanded import Expanded
+        with self._expanded_lock:
+            pointer = read(ROOT / 'research/candidate_model/latest.json')
+            if self._expanded is None or self._expanded.release != pointer['release_id']:
+                self._expanded = Expanded(self, pointer)
+            return self._expanded
 
     def destination(self):
         with self._destination_lock:
@@ -216,7 +226,7 @@ class Model:
     @lru_cache(maxsize=64)
     def geometry(self, i):
         # Calculation footprint = union of 25m site buffers, never a convex hull.
-        g = unary_union([Point(x).buffer(25, resolution=4) for x in self.sites[self.groups[i]['sites']]])
+        g = unary_union([Point(x).buffer(25, quad_segs=4) for x in self.sites[self.groups[i]['sites']]])
         return mapping(transform(INV.transform, g))
 
     @lru_cache(maxsize=8)
@@ -380,6 +390,19 @@ def serve(model, port):
                 elif u.path == '/api/strategy/meta': data = model.strategies().meta()
                 elif u.path == '/api/medical-context': data = model.medical_context(q.get('node',[''])[0])
                 elif u.path == '/api/destination': data = model.destination()
+                elif u.path == '/api/supplementary-points':
+                    from supplementary_points import map_points, search_points
+                    root = ROOT / 'research/candidate_points'
+                    if 'query' in q:
+                        data = search_points(root, q['query'][0])
+                    else:
+                        data = map_points(root, q.get('bounds', [''])[0])
+                elif u.path == '/api/expanded':
+                    from destination_wide import DEFAULTS, config
+                    parameters = config({key: q[key][0] for key in DEFAULTS if key in q})
+                    gzip_ok = any(part.strip().lower() == 'gzip' for part in self.headers.get('Accept-Encoding','').split(','))
+                    body = model.expanded().response_bytes(parameters, gzip_ok)
+                    return self.send_data(body, 'application/json', 'gzip' if gzip_ok else None)
                 elif u.path in ('/api/destination/wide','/api/destination/wide/origins'):
                     from destination_wide import DEFAULTS,config
                     settings=config({k:float(q.get(k,[str(v)])[0]) for k,v in DEFAULTS.items()})
@@ -396,7 +419,7 @@ def serve(model, port):
                 elif u.path == '/api/strategy/detail':
                     data = model.strategies().detail(q.get('region',['울산광역시'])[0],q.get('mode',['local'])[0],
                         q.get('id',[''])[0],q.get('node',[''])[0],int(q.get('team',['1'])[0]))
-                elif u.path in ('/','/index.html','/app.js','/style.css','/opportunity.html','/opportunity.js','/strategy.html','/strategy.js','/medical-context.js','/clusters.html','/clusters.js','/clusters.css','/cluster-context.js','/destination.html','/destination.js','/destination.css','/destination-math.js','/destination-demand-math.js','/destination-wide-math.js','/destination-preview.js','/score-sources.js'):
+                elif u.path in ('/','/index.html','/app.js','/style.css','/opportunity.html','/opportunity.js','/strategy.html','/strategy.js','/medical-context.js','/clusters.html','/clusters.js','/clusters.css','/cluster-context.js','/destination.html','/destination.js','/destination.css','/destination-math.js','/destination-demand-math.js','/destination-wide-math.js','/destination-preview.js','/supplementary-points.js','/score-sources.js','/practice.html','/practice.js','/practice.css'):
                     path = HERE / ('index.html' if u.path=='/' else u.path[1:])
                     mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css'}[path.suffix]
                     return self.send_data(path.read_bytes(), mime)
@@ -411,8 +434,11 @@ def serve(model, port):
             except Exception as exc:
                 print('request_failed',type(exc).__name__,flush=True)
                 self.send_error(500,'Data validation failed; inspect local sources')
-        def send_data(self, payload, mime):
+        def send_data(self, payload, mime, content_encoding=None):
             self.send_response(200); self.send_header('Content-Type',mime+'; charset=utf-8')
+            self.send_header('Vary', 'Accept-Encoding')
+            if content_encoding:
+                self.send_header('Content-Encoding', content_encoding)
             self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff')
             self.send_header('Content-Length',str(len(payload))); self.end_headers();self.wfile.write(payload)
         def log_message(self,*args): pass

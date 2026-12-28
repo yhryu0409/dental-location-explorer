@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>개원 후보와 기존 치과 비교</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/practice.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>개원 후보와 기존 치과 비교</h1>
+        <p>인접 상권을 통합한 전국 상권에서 치과의사 한 명에게 배분되는 수요를 비교합니다.</p>
+      </div>
+      <a id="previous" href="/destination.html">이전 목적지 모형 ↗</a>
+    </header>
+    <main>
+      <section class="toolbar" aria-label="비교 조건">
+        <div class="tabs" role="group" aria-label="비교 대상">
+          <button id="entrant" aria-pressed="true">신규 개원</button
+          ><button id="incumbent" aria-pressed="false">기존 치과</button>
+        </div>
+        <label id="teamControl"
+          >신규 치과의사 수<select id="team">
+            <option value="1">1명 개원</option>
+            <option value="3">3명 공동개원</option>
+          </select></label
+        >
+        <label id="sizeControl" hidden
+          >기존 기관 규모<select id="size">
+            <option value="all">전체 규모</option>
+            <option value="one">1인 기관</option>
+            <option value="two">2인 기관</option>
+            <option value="three">3인 이상 기관</option>
+          </select></label
+        >
+        <label id="kindControl"
+          >후보 유형<select id="kind">
+            <option value="all">전체 후보</option>
+            <option value="new">추가된 보조 후보점</option>
+          </select></label
+        >
+        <label id="minClinicsControl"
+          >통합 상권 기존 치과 (곳 이상)<input
+            id="minClinics"
+            type="number"
+            min="0"
+            step="1"
+            inputmode="numeric"
+            placeholder="0 · 전체"
+            aria-describedby="clinicFloorHint"
+          /><span id="clinicFloorHint" hidden>0 이상의 정수를 입력하세요.</span></label
+        >
+        <label
+          >시도<select id="province">
+            <option value="">전국</option>
+          </select></label
+        >
+        <label class="search"
+          >주소·치과 이름<input
+            type="search"
+            id="search"
+            maxlength="100"
+            placeholder="도로명, 동 이름, 치과 이름"
+        /></label>
+      </section>
+      <section class="scenario" aria-label="목적지 효과">
+        <label
+          >목적지 효과
+          <select id="effect">
+            <option value="1">100 · 기본 강도</option>
+            <option value="0.75">75</option>
+            <option value="0.5">50</option>
+            <option value="0.25">25</option>
+            <option value="0">0 · 생활진료 원점수</option>
+          </select></label
+        ><span id="parameterText"></span>
+      </section>
+      <p id="status" role="status">전국 상권과 진료기관 자료를 불러오는 중…</p>
+      <button id="retry" hidden>다시 불러오기</button>
+      <section id="analysis" hidden>
+        <div class="spatial">
+          <div class="map-panel">
+            <div class="map-title">
+              <h2 id="mapTitle">개원 후보 지도</h2>
+              <button id="extent">검색 결과 전체 보기</button>
+            </div>
+            <div id="map" aria-label="전국 입지 비교 지도"></div>
+            <p id="mapCaption" class="sub"></p>
+          </div>
+          <article id="detail" aria-live="polite"></article>
+        </div>
+        <section id="benchmark" aria-label="기존 치과의사 수요 분포"></section>
+        <section class="results">
+          <div class="results-title">
+            <h2 id="resultsTitle">전국 통합 상권 순위</h2>
+            <span id="count"></span>
+          </div>
+          <p id="sortInfo" class="sub"></p>
+          <div class="table-scroll">
+            <table>
+              <thead id="head"></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <button id="more" hidden>50곳 더 보기</button>
+        </section>
+        <details class="notes">
+          <summary>계산 기준과 자료 시점</summary>
+          <p id="sources"></p>
+          <p>
+            인접 상권 통합은 건물 좌표를 이용한 거리 기준입니다. 서로 다른 건물 좌표가 각 상권에서 2곳 이상
+            100m 안으로 가까워야 하며, 통합되는 모든 상권의 중심 간 거리는 300m 이내, 전체 건물 좌표를 둘러싼
+            사각형의 대각선은 600m 이내로 제한합니다. 실제 도로 횡단 가능 여부와 보행 연결망은 반영하지
+            않습니다.
+          </p>
+          <p>
+            주민 환산 수요는 모형이 배분한 연간 인구 규모입니다. 방문 횟수, 실제 환자, 매출은 별도 자료가
+            필요합니다. 신규 개원 시나리오는 해당 주소와 주변 여러 상권에서 얻는 몫을 모두 포함합니다. 각
+            후보는 한 곳씩 독립적으로 계산하므로 인접 후보의 몫을 합산할 수 없습니다. 기존 기관의 1인당 몫은
+            기관 전체 추정 수요를 등록 치과의사 수로 나눈 값입니다.
+          </p>
+        </details>
+      </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/practice.js"></script>
+  </body>
+</html>

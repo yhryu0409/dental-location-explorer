@@ -11,8 +11,8 @@ from cluster_flows import build_flows
 
 
 def footprint_owners(sites, site_nodes, xy):
-    """Use the SAME 25m, resolution=4 polygons as Model.geometry; stable overlap tie."""
-    tree=cKDTree(sites);shape=Point(0,0).buffer(25,resolution=4)
+    """Use the SAME 25m, quad_segs=4 polygons as Model.geometry; stable overlap tie."""
+    tree=cKDTree(sites);shape=Point(0,0).buffer(25,quad_segs=4)
     owners=[];ambiguous=0
     for point,near in zip(xy,tree.query_ball_point(xy,25)):
         options=[]

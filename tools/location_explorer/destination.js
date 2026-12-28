@@ -10,11 +10,39 @@ if(q.get('model')==='wide-choice-v1'){try{S.config=M.normalize(Object.fromEntrie
 else if(q.has('effect')||q.has('w')){S.config={...M.defaults};urlWarning='이전 근거리 보정 링크입니다. 권역·전국 선택 모형의 기본 시나리오로 전환했습니다.';}
 let map,mapPoints,mapLabels,mapSelected,mapRows=[],mapStarted=false;
 if(window.L){map=L.map('destinationMap',{preferCanvas:true}).fitBounds([[33,124.5],[38.7,131]],{padding:[20,20]});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);mapPoints=L.layerGroup().addTo(map);mapLabels=L.layerGroup().addTo(map);mapSelected=L.layerGroup().addTo(map);map.on('moveend resize',mapAnnotations);}else $('destinationMap').textContent='지도를 불러오지 못했습니다. 아래 전국 순위 비교는 사용할 수 있습니다.';
+$('showSupplementary').checked = q.get('supplement') !== '0';
+if (map) {
+    $('showSupplementary').addEventListener('change', () => history.replaceState(null,'',shareURL()));
+    window.attachSupplementaryPoints(map, $('showSupplementary'), $('supplementStatus'), esc, fmt, expandedLink);
+} else {
+    $('supplementSearchForm').hidden = true;
+    $('showSupplementary').disabled = true;
+    $('nearbySupplementary').disabled = true;
+}
+$('nearbySupplementary').onclick = () => {
+    const selected = S.result?.byNode.get(S.selected);
+    if (!selected || !map) return;
+    if (!$('showSupplementary').checked) $('showSupplementary').click();
+    q.set('focus', 'nearby');
+    history.replaceState(null, '', shareURL());
+    focusNearby(selected.row);
+    $('destinationMap').scrollIntoView({behavior:'smooth', block:'center'});
+};
+function focusNearby({lat, lon}) {
+    map.fitBounds([[lat - .012, lon - .016], [lat + .012, lon + .016]], {maxZoom:15});
+}
 function status(t,error=false){$('loadStatus').textContent=t;$('retry').hidden=!error;}
 function controls(){showWeights();}
 function showWeights(){const c=M.normalize(S.config),t=c.effect*c.purpose;$('teamSize').value=c.team;$('destinationWeight').value=Math.round(c.effect*100);$('wValue').textContent=fmt(c.effect*100,0)+' / 100';$('equation').textContent=`생활 ${fmt(100*(1-t))}% · 권역 ${fmt(100*t*(1-c.national))}% · 전국 ${fmt(100*t*c.national)}%`;
 for(const [k,id] of Object.entries(controlIds))$(id).value=(k==='purpose'||k==='national')?Math.round(c[k]*100):c[k];$('valuePurpose').textContent=fmt(c.purpose*100,0)+'%';$('valueNational').textContent=fmt(c.national*100,0)+'%';$('valueRegionalKm').textContent=fmt(c.regionalKm,0)+'km';$('valueNationalKm').textContent=fmt(c.nationalKm,0)+'km';document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.w)===Math.round(c.effect*100)));}
-function shareURL(){const p=M.scenarioQuery(S.config,S.selected);p.set('view',$('viewUnit').value);return location.pathname+'?'+p; }
+function expandedLink(node = S.selected) {
+    const query = M.scenarioQuery(S.config,node);
+    if (node) query.set('id', node);
+    return '/practice.html?' + query;
+}
+$('newPractice').href = expandedLink();
+$('newPractice').addEventListener('click', event => { event.currentTarget.href = expandedLink(); });
+function shareURL(){$('newPractice').href=expandedLink();const p=M.scenarioQuery(S.config,S.selected);p.set('view',$('viewUnit').value);if(!$('showSupplementary').checked)p.set('supplement','0');if(q.get('focus')==='nearby')p.set('focus','nearby');return location.pathname+'?'+p; }
 function view(){return $('viewUnit').value==='group'?S.grouped:S.result;}
 function displayLabel(r){return r.groupId?S.data.groups[r.groupId].label:r.row.label;}
 function invalidate(message){S.originAbort?.abort();S.result=null;$('copyLink').disabled=true;$('rankRows').innerHTML='';$('summary').innerHTML='';$('listStatus').textContent=message;$('detail').innerHTML='<p>'+esc(message)+'</p>';$('more').hidden=true;drawMap();status(message);}
@@ -31,7 +59,7 @@ function renderRows(){if(!S.result)return;$('listStatus').textContent=`현재 �
 function rankColor(r){if(r.rank==null)return '#a67e97';if($('mapColor').value==='delta')return r.delta>1e-8?'#087f7c':r.delta< -1e-8?'#bf673a':'#929da5';const p=r.rank/view().eligible;return p<=.1?'#087f7c':p<=.3?'#437ba6':p<=.6?'#b38938':'#929da5';}
 function mapText(r){return `<b>${esc(displayLabel(r))}</b>${r.members?'<br><small>내부 후보 '+r.members.length+'곳 · 원점수 기준 고정 대표: '+esc(r.row.label)+'</small>':''}<br>${S.config.team}명 팀 원점수 ${fmt(r.raw)}명 → 보정 <b>${people(r.demand)}</b> (${r.delta==null?'보류':signed(r.delta)+'명'})<br>${r.parts?'생활 '+fmt(r.parts.local)+' · 권역 '+fmt(r.parts.regional)+' · 전국 '+fmt(r.parts.national)+'명':''}<br>${r.groupId?'생활권 대표':'개별 후보'} 전국 ${r.rank==null?'보류':fmt(r.rank,0)+'위'} · 동일 비교군 순위 ${movement(r)}<br>1인당 원점수 ${people(r.rawPerDoctor)} → 보정 <b>${people(r.perDoctor)}</b><br><small>신규 치과의사 ${S.config.team}명 · 팀 전체 수요 기준 순위</small>`;}
 function selectCandidate(node,move=false){if(!S.result?.byNode.has(node))return;S.selected=node;renderRows();renderDetail();history.replaceState(null,'',shareURL());if(move&&map){const r=S.result.byNode.get(node);map.setView([r.row.lat,r.row.lon],Math.max(map.getZoom(),13));}mapAnnotations();}
-function drawMap(){if(!map)return;mapPoints.clearLayers();mapLabels.clearLayers();mapSelected.clearLayers();if(!S.result){mapRows=[];$('mapStatus').textContent='재계산 완료 후 지도 수요·순위를 표시합니다.';$('mapSelection').innerHTML='';delete $('mapSelection').dataset.rendered;return;}const limit=Number($('mapLimit').value);mapRows=S.filtered.filter(r=>(!limit||(r.rank!=null&&r.rank<=limit))&&Number.isFinite(r.row.lat)&&Number.isFinite(r.row.lon));for(const r of [...mapRows].sort((a,b)=>(b.rank??Infinity)-(a.rank??Infinity))){L.circleMarker([r.row.lat,r.row.lon],{radius:4,color:rankColor(r),fillColor:rankColor(r),weight:1,fillOpacity:.8}).bindTooltip(()=>mapText(r)).on('click',()=>selectCandidate(r.node)).addTo(mapPoints);}if(!mapStarted){mapStarted=true;const r=S.result.byNode.get(S.selected);if(r)map.setView([r.row.lat,r.row.lon],12);}const items=$('mapColor').value==='delta'?[['#087f7c','수요 증가'],['#bf673a','수요 감소'],['#929da5','변화 없음'],['#a67e97','보류']]:[['#087f7c','상위 10%'],['#437ba6','상위 10~30%'],['#b38938','상위 30~60%'],['#929da5','나머지'],['#a67e97','보류']];$('mapLegend').innerHTML=items.map(([color,label])=>`<span style="--dot:${color}">${label}</span>`).join('');mapAnnotations();}
+function drawMap(){if(!map)return;mapPoints.clearLayers();mapLabels.clearLayers();mapSelected.clearLayers();if(!S.result){mapRows=[];$('mapStatus').textContent='재계산 완료 후 지도 수요·순위를 표시합니다.';$('mapSelection').innerHTML='';delete $('mapSelection').dataset.rendered;return;}const limit=Number($('mapLimit').value);mapRows=S.filtered.filter(r=>(!limit||(r.rank!=null&&r.rank<=limit))&&Number.isFinite(r.row.lat)&&Number.isFinite(r.row.lon));for(const r of [...mapRows].sort((a,b)=>(b.rank??Infinity)-(a.rank??Infinity))){L.circleMarker([r.row.lat,r.row.lon],{radius:4,color:rankColor(r),fillColor:rankColor(r),weight:1,fillOpacity:.8}).bindTooltip(()=>mapText(r)).on('click',()=>selectCandidate(r.node)).addTo(mapPoints);}if(!mapStarted){mapStarted=true;const r=S.result.byNode.get(S.selected);if(r&&!$('supplementAddress').dataset.focused){if(q.get('focus')==='nearby')focusNearby(r.row);else map.setView([r.row.lat,r.row.lon],12);}}const items=$('mapColor').value==='delta'?[['#087f7c','수요 증가'],['#bf673a','수요 감소'],['#929da5','변화 없음'],['#a67e97','보류']]:[['#087f7c','상위 10%'],['#437ba6','상위 10~30%'],['#b38938','상위 30~60%'],['#929da5','나머지'],['#a67e97','보류']];$('mapLegend').innerHTML=items.map(([color,label])=>`<span style="--dot:${color}">${label}</span>`).join('');mapAnnotations();}
 function mapAnnotations(){if(!map||!S.result)return;mapLabels.clearLayers();mapSelected.clearLayers();const visible=mapRows.filter(r=>map.getBounds().contains([r.row.lat,r.row.lon])).sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity)||a.node.localeCompare(b.node));const chosen=mapRows.find(r=>r.node===S.selected||r.groupId===S.result.byNode.get(S.selected)?.row.growth_id),shown=[],positions=[];const priority=[...(chosen&&visible.includes(chosen)?[chosen]:[]),...visible.filter(r=>r.rank!=null&&r!==chosen)];for(const r of priority){if(shown.length>=30)break;const p=map.latLngToContainerPoint([r.row.lat,r.row.lon]),size=map.getSize();if(p.x<36||p.x>size.x-36||p.y<30||p.y>size.y-4)continue;if(positions.some(q=>Math.abs(q.x-p.x)<78&&Math.abs(q.y-p.y)<30))continue;shown.push(r);positions.push(p);}for(const r of shown){L.marker([r.row.lat,r.row.lon],{icon:L.divIcon({className:'destination-rank-label'+(r===chosen?' active':''),html:esc(r.rank==null?'보류':fmt(r.rank,0)+'위'),iconSize:[70,22],iconAnchor:[35,29]}),zIndexOffset:r===chosen?1000:0}).bindTooltip(()=>mapText(r)).on('click',()=>selectCandidate(r.node)).addTo(mapLabels);}if(chosen)L.circleMarker([chosen.row.lat,chosen.row.lon],{radius:9,color:'#162f38',weight:3,fillOpacity:0}).on('click',()=>selectCandidate(chosen.node)).addTo(mapSelected);$('mapStatus').textContent=`지도 표시 ${fmt(mapRows.length,0)}곳 · 현재 화면 ${fmt(visible.length,0)}곳 · 전국 ${fmt(view().eligible,0)}개 ${$('viewUnit').value==='group'?'생활권 대표':'개별 후보'} 기준`;
 const selected=S.result.byNode.get(S.selected),r=$('viewUnit').value==='group'?S.grouped.byGroup.get(selected?.row.growth_id):selected;const selectionHTML=r?`<div>${mapText(r)}${!chosen?'<br><small>선택 후보는 현재 지도 표시 조건 밖입니다.</small>':''}</div><button id="mapEvidence">${r.groupId?'대표 후보 수요 근거 보기':'수요 증감 근거 보기'} ↓</button>`:'지도에서 후보를 선택하세요.';if($('mapSelection').dataset.rendered!==selectionHTML){$('mapSelection').innerHTML=selectionHTML;$('mapSelection').dataset.rendered=selectionHTML;}if($('mapEvidence'))$('mapEvidence').onclick=()=>{selectCandidate(r.node);$('detail').scrollIntoView({behavior:'smooth',block:'start'});};}
 function fitMap(){if(map&&mapRows.length)map.fitBounds(L.latLngBounds(mapRows.map(r=>[r.row.lat,r.row.lon])),{padding:[35,35],maxZoom:14});}

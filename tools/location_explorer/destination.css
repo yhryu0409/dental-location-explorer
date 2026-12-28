@@ -7,3 +7,11 @@
 #wideOrigins{scroll-margin-top:44vh}#wideOrigins details{margin:16px 0}#wideOrigins summary{cursor:pointer}
 
 .team-control{display:flex;align-items:center;gap:12px;margin-bottom:12px}.team-control select{font:inherit}.rank-table td small{font-weight:400}.team-note{font-size:11px;color:var(--muted)}
+
+.supplement-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:.6rem 0;color:#403756;font-size:13px}
+.supplement-controls label{display:inline-flex;align-items:center;gap:.35rem;font-weight:600}
+.supplement-controls label:after{content:'◆';color:#7e3da2}
+.supplement-site-icon{background:none;border:0}
+.supplement-site-icon:before{content:'';display:block;width:10px;height:10px;background:#843c9b;border:2px solid white;transform:rotate(45deg);box-shadow:0 0 0 1px #653473}
+.supplement-site-popup{font-size:13px;line-height:1.6}
+.supplement-search{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin:0 0 .5rem;font-size:13px}.supplement-search[hidden]{display:none}.supplement-search input{max-width:13rem}.supplement-matches{display:flex;flex-wrap:wrap;gap:.3rem;max-height:8rem;overflow:auto}.supplement-matches:not(:empty){padding-bottom:.6rem}
