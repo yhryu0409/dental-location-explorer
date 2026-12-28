@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Dental Location Explorer · Site comparison</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #0d2630;
+        --green: #08775d;
+        --muted: #516873;
+        --rule: #d5e0dd;
+        --mint: #87ffcf;
+      }
+      body {
+        margin: 0;
+        background: #f3f6f4;
+        color: var(--ink);
+        font:
+          16px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+      }
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        text-underline-offset: 4px;
+        cursor: pointer;
+      }
+      button {
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #e5831c;
+        outline-offset: 3px;
+      }
+      button:hover,
+      a:hover {
+        filter: brightness(0.87);
+      }
+      nav {
+        color: white;
+        background: #091c25;
+      }
+      .wrap,
+      main {
+        width: min(1344px, 94%);
+        margin: auto;
+      }
+      .wrap,
+      .row,
+      .switch,
+      .brand,
+      .legend,
+      .key,
+      .bar,
+      .link {
+        display: flex;
+        align-items: center;
+      }
+      .wrap,
+      .row,
+      .bar {
+        justify-content: space-between;
+      }
+      .wrap {
+        height: 72px;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 21px;
+        letter-spacing: -0.7px;
+        gap: 12px;
+        line-height: 1.14;
+      }
+      .brand svg {
+        width: 30px;
+        flex: none;
+      }
+      .link {
+        gap: 22px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      #lang {
+        border: 1px solid #5a787f;
+        border-radius: 6px;
+        padding: 5px 12px;
+        white-space: nowrap;
+      }
+      .link a {
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .head {
+        margin: 30px 0 24px;
+        align-items: flex-end;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 3.3vw, 48px);
+        line-height: 1.15;
+        letter-spacing: -1.7px;
+      }
+      .eyebrow {
+        font:
+          700 12px/1.4 ui-monospace,
+          'Courier New',
+          monospace;
+        letter-spacing: 1.35px;
+        color: var(--green);
+        text-transform: uppercase;
+        margin-bottom: 9px;
+      }
+      .switch {
+        padding: 4px;
+        gap: 3px;
+        border: 1px solid #cfddda;
+        border-radius: 10px;
+        background: #e8eeeb;
+      }
+      .switch button {
+        padding: 8px 16px;
+        border-radius: 7px;
+        font-size: 15px;
+        font-weight: 600;
+        min-width: 44px;
+        color: #465d63;
+      }
+      .switch button[aria-pressed='true'] {
+        background: var(--ink);
+        color: white;
+        box-shadow: 0 2px 4px #071c2220;
+      }
+      .board {
+        display: grid;
+        grid-template-columns: minmax(0, 1.85fr) minmax(345px, 1fr);
+        background: white;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow:
+          0 2px 4px #0d26300a,
+          0 15px 40px #0d263009;
+        border: 1px solid var(--rule);
+      }
+      .map {
+        background: #102730;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+        color: #eefff8;
+      }
+      .plot {
+        position: relative;
+        overflow: hidden;
+        margin: auto 0;
+      }
+      .plot svg {
+        display: block;
+        width: 100%;
+      }
+      .pin {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        display: grid;
+        place-items: center;
+        color: white;
+        background: #102631;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        height: clamp(30px, 3.1vw, 46px);
+        aspect-ratio: 1;
+        font-weight: 750;
+        font-size: clamp(15px, 1.45vw, 21px);
+        box-shadow: 0 3px 10px #0004;
+      }
+      .pin[aria-pressed='true'] {
+        background: var(--mint);
+        border-color: white;
+        color: var(--ink);
+      }
+      .pin span {
+        position: absolute;
+        top: calc(100% + 6px);
+        font-size: clamp(11px, 1.2vw, 16px);
+        font-weight: 650;
+        padding: 4px 9px;
+        border-radius: 5px;
+        white-space: nowrap;
+        color: white;
+        background: #091c25ed;
+      }
+      .pin:nth-of-type(2) span {
+        top: auto;
+        bottom: calc(100% + 6px);
+      }
+      .pin[aria-pressed='true'] span {
+        color: var(--mint);
+      }
+      .key {
+        gap: 7px;
+      }
+      .legend {
+        justify-content: center;
+        gap: 10px 24px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 16px 10px;
+        background: #091c25;
+        margin-top: 0;
+      }
+      .dot {
+        height: 8px;
+        width: 8px;
+        border-radius: 100%;
+        background: #80ebcc;
+      }
+      .plus {
+        font: 700 22px/1 Arial;
+        color: #ffc176;
+      }
+      .ring {
+        border: 1.5px dashed #a7ffd5;
+        border-radius: 100%;
+        height: 16px;
+        width: 16px;
+      }
+      aside {
+        padding: clamp(20px, 2.3vw, 36px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      h2 {
+        font-size: 27px;
+        letter-spacing: -1px;
+      }
+      .team {
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: 20px;
+        margin-bottom: 22px;
+        font-weight: 600;
+      }
+      .team button {
+        padding: 5px 10px;
+      }
+      .big {
+        font-size: clamp(54px, 5.2vw, 78px);
+        font-weight: 680;
+        letter-spacing: -0.055em;
+        line-height: 1.09;
+      }
+      .muted {
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+      #total {
+        margin-top: 6px;
+      }
+      #ranking {
+        display: grid;
+        margin-top: 20px;
+        gap: 7px;
+      }
+      .rank {
+        display: block;
+        padding: 10px 13px 12px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        text-align: left;
+        background: #f4f7f6;
+        width: 100%;
+      }
+      .rank[aria-pressed='true'] {
+        border-color: #66b69f;
+        background: #e4f8ef;
+      }
+      .bar {
+        font-size: 15px;
+        font-weight: 600;
+        gap: 8px;
+      }
+      .bar strong {
+        font-size: 17px;
+        margin-left: auto;
+      }
+      .track {
+        display: block;
+        height: 5px;
+        border-radius: 4px;
+        background: #dce8e3;
+        margin-top: 7px;
+        overflow: hidden;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: #718e91;
+        border-radius: inherit;
+      }
+      .rank[aria-pressed='true'] i {
+        background: var(--green);
+      }
+      .notes {
+        margin: 24px 0;
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr 1fr;
+        gap: 14px 24px;
+        align-items: center;
+      }
+      .notes section {
+        padding: 0 4px 0 23px;
+        border-left: 1px solid #cbd9d5;
+      }
+      .notes b {
+        display: block;
+        font-size: 28px;
+        letter-spacing: -0.8px;
+      }
+      #explain {
+        font-size: 16px;
+        font-weight: 550;
+      }
+      details {
+        padding: 18px 0;
+        border-block: 1px solid #cbd9d5;
+      }
+      summary {
+        font-weight: 650;
+        cursor: pointer;
+      }
+      details p {
+        margin-top: 10px;
+        max-width: 85ch;
+      }
+      footer {
+        padding: 20px 0 32px;
+      }
+      :lang(ko) .eyebrow {
+        letter-spacing: 0.25px;
+      }
+      @media (max-width: 1050px) {
+        .board {
+          grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+        }
+        .map {
+          justify-content: space-between;
+        }
+        .plot {
+          margin: auto 0;
+        }
+        .legend {
+          margin: 0;
+        }
+        .head {
+          margin-top: 23px;
+        }
+        .notes {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        #explain {
+          grid-column: 1/-1;
+        }
+        .notes section {
+          padding-left: 12px;
+        }
+      }
+      @media (max-width: 820px) {
+        .board {
+          display: block;
+        }
+        .head {
+          align-items: start;
+          flex-direction: column;
+          margin: 22px 0 15px;
+        }
+        .legend {
+          margin: 0;
+          padding: 11px 5px;
+          gap: 8px 12px;
+          font-size: 12px;
+        }
+        .wrap {
+          height: 64px;
+        }
+        .brand {
+          font-size: 17px;
+          gap: 7px;
+        }
+        .link {
+          gap: 12px;
+          font-size: 13px;
+        }
+        .brand svg {
+          width: 25px;
+        }
+        .team {
+          padding-bottom: 12px;
+          margin-bottom: 14px;
+        }
+        h2 {
+          font-size: 24px;
+        }
+        .big {
+          font-size: 48px;
+        }
+        .notes {
+          gap: 12px;
+          margin: 18px 0;
+        }
+        .notes b {
+          font-size: 22px;
+        }
+        .muted {
+          font-size: 13px;
+        }
+        .notes section {
+          padding: 0;
+          border: 0;
+          align-self: start;
+        }
+        .notes section span {
+          display: block;
+          min-height: 42px;
+        }
+        #ranking {
+          gap: 5px;
+          margin-top: 12px;
+        }
+        .rank {
+          padding: 6px 11px 9px;
+        }
+        .track {
+          margin-top: 4px;
+        }
+      }
+      @media (max-width: 480px) {
+        .brand {
+          max-width: 170px;
+        }
+        .head .switch {
+          width: 100%;
+        }
+        .head button {
+          flex: 1;
+          padding: 8px 3px;
+          font-size: 14px;
+        }
+        #lang {
+          padding: 4px 8px;
+        }
+        .legend {
+          font-size: 11px;
+          gap: 6px 9px;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .pin,
+        .rank {
+          transition: background 0.15s;
+        }
+        .track i {
+          transition: width 0.24s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <div class="brand">
+          <svg viewBox="-20 -24 40 50" aria-hidden="true">
+            <path
+              fill="#82faca"
+              fill-rule="evenodd"
+              d="M0 24Q-19 5-19-3A19 19 0 1 1 19-3Q19 5 0 24ZM-3-13H3V-6H10V0H3V7H-3V0H-10V-6H-3Z"
+            />
+          </svg>
+          Dental Location Explorer
+        </div>
+        <div class="link">
+          <button id="lang" lang="ko">한국어</button
+          ><a href="https://github.com/yhryu0409/dental-location-explorer">GitHub ↗</a>
+        </div>
+      </div>
+    </nav>
+    <main>
+      <div class="row head">
+        <div>
+          <div class="eyebrow" id="kicker"></div>
+          <h1 id="question"></h1>
+        </div>
+        <div class="switch" id="housing" role="group">
+          <button id="base"></button><button id="new"></button>
+        </div>
+      </div>
+      <div class="board">
+        <div class="map">
+          <div class="plot" id="plot">
+            <svg viewBox="0 0 800 500" aria-hidden="true">
+              <!--TERRAIN-->
+              <g id="dots" fill="#78efc9"></g>
+              <g id="range" fill="none" stroke="#a7ffd5">
+                <circle r="180" fill="url(#glow)" stroke="none" />
+                <circle r="125" stroke-width="2" stroke-dasharray="6 5" />
+                <circle r="62.5" opacity=".7" />
+                <circle r="38" opacity=".45" fill="#43daae" />
+              </g>
+              <g id="clinics"></g>
+            </svg>
+          </div>
+          <div class="legend">
+            <span class="key"><i class="dot"></i><span id="residents"></span></span>
+            <span class="key"><i class="plus">+</i><span id="existing"></span></span>
+            <span class="key"><i class="ring"></i><span id="radius"></span></span>
+          </div>
+        </div>
+        <aside>
+          <div class="row team">
+            <span id="teamLabel"></span>
+            <div class="switch" id="team" role="group" aria-labelledby="teamLabel">
+              <button>1</button><button>2</button><button>3</button>
+            </div>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            <div class="eyebrow" id="selected"></div>
+            <h2 id="name"></h2>
+            <div class="big" id="score"></div>
+            <p id="unit"></p>
+            <p class="muted" id="total"></p>
+          </div>
+          <div id="ranking"></div>
+        </aside>
+      </div>
+      <div class="notes">
+        <p id="explain"></p>
+        <section><span class="muted" id="pooledLabel"></span><b id="pooled"></b></section>
+        <section><span class="muted" id="directLabel"></span><b id="direct"></b></section>
+        <section><span class="muted" id="nearLabel"></span><b id="near"></b></section>
+      </div>
+      <details>
+        <summary id="how"></summary>
+        <p id="method"></p>
+        <p id="limits"></p>
+      </details>
+      <footer class="muted" id="footer"></footer>
+    </main>
+    <script>
+      'use strict';
+      const data = /*DATA*/ null;
+      const $ = (id) => document.getElementById(id);
+      const fmt = (n) => Math.round(n).toLocaleString('en-US');
+      const names = [
+        ['West Park', 'Central Station', 'East Bank'],
+        ['서부공원', '중앙역', '강변지구'],
+      ];
+      const labels = {
+        question: ['Which site comes out ahead?', '어디에 개원하면 유리할까?'],
+        base: ['Baseline', '기준 인구'],
+        new: ['+6,000 near C', 'C 주변 6천 명 증가'],
+        radius: ['1 km radius', '반경 1km'],
+        existing: ['Existing clinic', '기존 치과'],
+        residents: ['Residential population', '거주 인구'],
+        teamLabel: ['New dentists', '개원 인원'],
+        unit: ['Resident-equivalents per dentist', '치과의사 1인당 주민 환산치'],
+        pooledLabel: ['Market model / dentist', '상권 모형 · 1인당'],
+        directLabel: ['Distance model / dentist', '직접거리 모형 · 1인당'],
+        nearLabel: ['Residents within 1 km', '반경 1km 주민 수'],
+        how: ['How are the scores calculated?', '점수는 어떻게 계산하나요?'],
+        method: [
+          'Each site opens on its own. The market model shares local demand across practices serving the same commercial areas. The distance model compares practices at each residential point. Both use the same destination component, fixed at 20% of baseline demand inside the system. The displayed score averages the two estimates and divides by team size. Calculations use unrounded values.',
+          '후보를 한 곳씩 따로 개원한다고 가정합니다. 상권 모형은 같은 상권에 닿는 치과끼리, 직접거리 모형은 각 거주 지점에 닿는 치과끼리 지역 수요를 나눕니다. 두 모형 모두 기준 시점에 상권 안에 배분된 수요의 20%를 목적지 수요로 고정합니다. 두 결과의 평균을 개원 인원으로 나누고 표시할 때만 반올림합니다.',
+        ],
+        limits: [
+          'The housing scenario adds residents near C while keeping supply weights and destination flows fixed. Dots show population by residential point. The 1 km circle is a reference, not a service boundary. Weights taper to zero at 3 km. Streets and water are illustrative. Scores overlap across alternatives, so do not add them.',
+          '인구 증가 시나리오는 공급 가중치와 목적지 수요를 고정한 채 C 주변 인구를 늘립니다. 점의 크기는 거주 인구를 나타냅니다. 1km 원은 거리 참고용이며 실제 계산에서는 3km까지 가중치가 감소합니다. 도로와 강은 계산에 반영되지 않습니다. 후보별 수요가 겹치므로 점수를 합산할 수 없습니다.',
+        ],
+        footer: [
+          'Fictional city and practices. Scores describe modeled demand. Patient counts, visits and revenue require separate evidence.',
+          '가상의 도시와 치과를 사용한 시뮬레이션입니다. 주민 환산치는 모형이 추정한 수요이며 실제 환자 수, 내원 횟수, 매출을 뜻하지 않습니다.',
+        ],
+      };
+      const query = new URLSearchParams(location.hash.slice(1));
+      let ko = query.get('lang') === 'ko' ? 1 : 0;
+      let growth = Number(query.get('growth') === '1');
+      let team = [1, 2, 3].includes(+query.get('team')) ? +query.get('team') : 1;
+      let selected = ['A', 'B', 'C'].indexOf(query.get('site'));
+      if (selected < 0) selected = growth ? 2 : 1;
+      const code = (i) => 'ABC'[i];
+      const pressed = (el, flag) => el.setAttribute('aria-pressed', String(Boolean(flag)));
+      const pins = data.sites.map(([x, y], i) => {
+        const button = document.createElement('button');
+        button.className = 'pin';
+        button.style.left = x / 8 + '%';
+        button.style.top = y / 5 + '%';
+        button.onclick = () => {
+          selected = i;
+          render();
+        };
+        $('plot').append(button);
+        return button;
+      });
+      const ranks = data.sites.map((_, rank) => {
+        const button = document.createElement('button');
+        button.className = 'rank';
+        button.onclick = () => {
+          selected = +button.dataset.site;
+          render();
+        };
+        $('ranking').append(button);
+        return button;
+      });
+      $('clinics').innerHTML = data.clinics
+        .map(
+          ([x, y]) =>
+            '<g transform="translate(' +
+            x +
+            ' ' +
+            y +
+            ')"><circle r="11" fill="#102630" stroke="#ffc176" stroke-width="1.7"/>' +
+            '<path d="M-6 0H6M0 -6V6" stroke="#ffc176" stroke-width="3"/></g>',
+        )
+        .join('');
+      let drawn = -1;
+      function render() {
+        const rows = data.cases[growth * 3 + team - 1];
+        const order = rows.map((_, i) => i).sort((a, b) => rows[b].score - rows[a].score);
+        const row = rows[selected];
+        const params = new URLSearchParams({ lang: ko ? 'ko' : 'en', growth, team, site: code(selected) });
+        if (location.protocol === 'https:' || location.protocol === 'http:') {
+          history.replaceState(null, '', '#' + params);
+        }
+        const site = names[ko];
+        const [x, y] = data.sites[selected];
+        document.documentElement.lang = ko ? 'ko' : 'en';
+        $('lang').textContent = ko ? 'English' : '한국어';
+        $('lang').lang = ko ? 'en' : 'ko';
+        for (const [id, values] of Object.entries(labels)) $(id).textContent = values[ko];
+        $('housing').setAttribute('aria-label', ko ? '거주 인구 가정' : 'Residential population scenario');
+        const pop = fmt(data.base + growth * data.growth);
+        const clinicCount = data.clinics.length;
+        $('kicker').textContent = ko
+          ? '합성 데이터  /  주민 ' + pop + '명  /  기존 치과 ' + clinicCount + '곳'
+          : 'Synthetic city  /  ' + pop + ' residents  /  ' + clinicCount + ' clinics';
+        pressed($('base'), !growth);
+        pressed($('new'), growth);
+        [...$('team').children].forEach((b, i) => pressed(b, team === i + 1));
+        if (drawn !== growth) {
+          $('dots').innerHTML = data.cells
+            .map(([u, v, n, g]) => {
+              const r = Math.min(5, Math.sqrt((n + growth * g) / 6) * 0.75);
+              return (
+                '<circle cx="' +
+                u +
+                '" cy="' +
+                v +
+                '" r="' +
+                r.toFixed(2) +
+                '" opacity="' +
+                Math.min(0.98, 0.16 + 0.25 * r) +
+                '"/>'
+              );
+            })
+            .join('');
+          drawn = growth;
+        }
+        $('range').setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+        pins.forEach((button, i) => {
+          pressed(button, selected === i);
+          button.innerHTML = code(i) + '<span>' + site[i] + '</span>';
+        });
+        $('selected').textContent = ko
+          ? '후보 ' + code(selected) + '  /  ' + (order.indexOf(selected) + 1) + '위'
+          : 'Site ' + code(selected) + '  /  Rank ' + (order.indexOf(selected) + 1) + ' of 3';
+        $('name').textContent = site[selected];
+        $('score').textContent = fmt(row.score / team);
+        $('total').textContent = (ko ? '팀 전체 몫  ' : 'Team total  ·  ') + fmt(row.score);
+        $('pooled').textContent = fmt(row.pooled / team);
+        $('direct').textContent = fmt(row.direct / team);
+        $('near').textContent = fmt(row.nearby);
+        $('explain').textContent = growth
+          ? ko
+            ? '강변지구의 인구가 늘면서 C가 중앙역을 추월합니다. 기준 인구로 돌아가 두 후보를 비교해 보세요.'
+            : 'New housing moves East Bank ahead of Central Station. Switch back to see how much each site gained.'
+          : ko
+            ? '기준 인구에서는 중앙역이 1위입니다. C 주변 인구를 늘려 순위가 어떻게 달라지는지 확인해 보세요.'
+            : 'Central Station leads. Add 6,000 residents near C to see which practice gains the most.';
+        order.forEach((i, rank) => {
+          const b = ranks[rank];
+          b.dataset.site = i;
+          pressed(b, i === selected);
+          b.innerHTML =
+            '<span class="bar">' +
+            code(i) +
+            ' · ' +
+            site[i] +
+            '<strong>' +
+            fmt(rows[i].score / team) +
+            '</strong></span><span class="track"><i style="width:' +
+            (100 * rows[i].score) / rows[order[0]].score +
+            '%"></i></span>';
+        });
+      }
+      $('lang').onclick = () => {
+        ko = 1 - ko;
+        render();
+      };
+      $('base').onclick = () => {
+        growth = 0;
+        render();
+      };
+      $('new').onclick = () => {
+        growth = 1;
+        render();
+      };
+      [...$('team').children].forEach((b, i) => {
+        b.onclick = () => {
+          team = i + 1;
+          render();
+        };
+      });
+      render();
+    </script>
+  </body>
+</html>
