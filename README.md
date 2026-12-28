@@ -1,38 +1,74 @@
-# Dental Location Explorer
+![Dental Location Explorer — South Korea. The map compares three fictional sites before and after new housing near C.](docs/images/cover.svg)
 
-If a dentist opens a practice in a particular neighborhood in South Korea, which residents could it serve, and how much local dental capacity is already available? I built this project to compare candidate sites and trace a score back to the neighborhoods that contribute to it. The national explorer combines residential population, commercial activity and the number of dentists at existing practices. Its scores describe modeled access. They do not predict patient visits or revenue.
+<p align="center">
+  <a href="https://github.com/yhryu0409/dental-location-explorer/releases/download/v0.2.0/site-lab.html"><strong>Download the interactive demo ↓</strong></a>
+  &nbsp; · &nbsp; <a href="docs/README.ko.md">한국어</a>
+  &nbsp; · &nbsp; <a href="docs/methods.md">Model &amp; validation</a>
+  &nbsp; · &nbsp; <a href="tools/location_explorer/README.md">National map</a>
+</p>
 
-![The Ulsan map shows an example candidate, nearby dental practices, and the resident locations contributing to its score.](docs/images/location-explorer.jpg)
+**Where would a new dental practice draw its patients from?** Two sites can sit a few blocks apart, serve many of the same neighborhoods and face different competition. Dental Location Explorer compares potential openings in South Korea by tracing residential demand to commercial areas and the dentists who serve them.
 
-In this Ulsan example, about 3,055 resident-equivalents are attributed to a practice with one incoming dentist. Selecting a site shows where that estimate comes from. Basemap © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+## One housing development changes the ranking
 
-## Try the offline demos
+Open [`site-lab.html`](https://github.com/yhryu0409/dental-location-explorer/releases/download/v0.2.0/site-lab.html) in a browser. The map, model outputs and English and Korean controls travel together in one offline file. No setup or API keys.
 
-Clone the repository and run these commands from its root. Both demos use Python 3.9 or later and its standard library. All input records in the demos are synthetic.
+Select **C · East Bank** and switch on **+6,000 near C**. Central Station starts with the largest share. Housing near East Bank pushes it from third to first, even with the same nine existing clinics.
+
+| One new dentist | Baseline | With new housing | Rank |
+| :--- | ---: | ---: | :---: |
+| A · West Park | 2,364 | 2,373 | 2 → 3 |
+| B · Central Station | **2,407** | 2,459 | 1 → 2 |
+| C · East Bank | 1,979 | **2,798** | 3 → 1 |
+
+Now switch to **three dentists**. At East Bank the team’s share rises to 6,204, or **2,068 per dentist**. The extra capacity changes the competition for the same residents.
+
+Each score is a modeled **resident-equivalent**. Each row assumes a separate opening. Adding rows would count some demand twice. The model does not forecast visits, revenue or profitability.
+
+## From a neighborhood to a national comparison
+
+The December 20, 2026 research run evaluated **14,407 sites** across **10,401 market groups** using **2,730,954 residential points**. The figures on the left of the cover describe that run. The illustrated city and all demo inputs are synthetic. National records, rankings and precomputed matrices stay outside this repository.
+
+| Question | Implementation |
+| :--- | :--- |
+| Do two nearby shopping streets compete for the same residents? | [Group adjacent markets](tools/location_explorer/comparison_groups.py) using distinct nearby buildings and limits on the combined footprint. |
+| Does the result depend on the market boundary? | [Compare two estimates](tools/location_explorer/entry_scenarios.py) that allocate demand by commercial area and by distance from each residential point. |
+| What changes when a team opens? | [Recompute supply shares](tools/location_explorer/expanded.py) and compare the entrant with the existing dentist distribution. |
+| What if a refresh fails? | [Replay stored responses](src/dental_market/pipeline.py) and [verify a release](src/dental_market/release.py) before readers switch to it. |
+
+[Read the worked example and model limits](docs/methods.md) · [Inspect the national map and snapshot requirements](tools/location_explorer/README.md)
+
+## Reproduce the public examples
 
 ```sh
 git clone https://github.com/yhryu0409/dental-location-explorer.git
 cd dental-location-explorer
+```
+
+Open `docs/site-lab.html` directly. Two additional examples run on Python 3.9+ with the standard library.
+
+```sh
 python3 tools/run_population_demand_demo.py
 python3 tools/run_m1_gate.py
 ```
 
-**Explore a regional demand scenario.** The first command prints the path to `report.html`. Open it in a browser. It contains three fictional markets and 14,000 residents distributed across six residential cells. Search for `demo_hub`, select its row, and switch the attraction setting from **없음** (off) to **강함** (strong). The restaurant district's allocation rises from about 3,200 to 4,700 resident-equivalents. The original population stays at 14,000. The adjacent `bundle.json` contains the full-precision results, assumptions and input checksums.
+The first command builds a separate regional report. Change the attraction of `demo_hub` to redistribute 14,000 residents across three markets and an outside option. The second checks collection, replay and recovery from a failed refresh using fictional facilities.
 
-**Exercise the data pipeline.** The second command prints `"passed": true` when all six checks succeed. It collects six sample facility records, produces an analytical table, reruns the same input, and rebuilds the result from raw pages. It also verifies collection history, simulates an upstream error and interrupts publication to check that readers can still access the last successful release.
+<details>
+<summary><strong>Rebuild the map graphic, verify the HTML and run every public test</strong></summary>
 
-The **national map** pictured above uses a separate research snapshot. The public repository includes its server, interface, and fixture-based tests. National source records and precomputed matrices are stored separately. [Explorer setup and data requirements](tools/location_explorer/README.md)
-
-## Two engineering decisions
-
-- **What should readers see when a refresh fails halfway through?** The pipeline stores the original response pages before parsing and records their checksums. A new release becomes current only after validation and a metadata commit. The failure tests check the release pointer and collection watermark together, so a retry starts from the last successful state. [Pipeline](src/dental_market/pipeline.py) · [Release handling](src/dental_market/release.py)
-- **What does it mean to compare two candidate sites?** The national model estimates what would happen if a practice opened at each site independently. Two candidates may draw from the same neighborhood, so adding their scores would count some of the same demand twice. In the regional demo, residents are allocated among the modeled markets and an outside option. Each scenario must account for the same source population across all age groups. [National model](tools/location_explorer/server.py) · [Regional calculation and tests](tests/test_population_demand_mvp.py)
-
-## Run the tests
+Use Python 3.11 and Node.js 22 to match CI. Run from the repository root in a virtual environment.
 
 ```sh
-python3 -m pip install -r requirements-test.lock
+python3 -m pip install -r requirements-test.lock -r tools/location_explorer/requirements.txt
+python3 tools/site_lab/build.py --check
 python3 -m pytest -q
+python3 -m unittest discover -s tools/location_explorer -p 'test_*.py'
+node --test tools/location_explorer/test_*.js tools/site_lab/test_*.js
 ```
 
-The core suite covers collection, replay, release rollback, population conservation and report generation. The [explorer tests](tools/location_explorer/README.md) also exercise the geographic calculations and browser-side scenario controls. [GitHub Actions](https://github.com/yhryu0409/dental-location-explorer/actions) runs the demos and both test suites on a fresh Linux runner.
+Run `python3 tools/site_lab/build.py` after changing the [fixture or template](tools/site_lab) to regenerate both files. Checks requiring national snapshots skip on a public checkout.
+
+</details>
+
+[![Verify demos and tests](https://github.com/yhryu0409/dental-location-explorer/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/yhryu0409/dental-location-explorer/actions/workflows/verify.yml)

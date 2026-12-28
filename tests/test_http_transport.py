@@ -9,6 +9,7 @@ from typing import Optional
 
 import pytest
 
+from dental_market import __version__
 from dental_market.connectors.base import ConnectorError
 from dental_market.connectors.http import (
     SAFE_RESPONSE_HEADERS,
@@ -117,7 +118,7 @@ def test_exact_body_secret_last_moment_and_redacted_representations() -> None:
     assert response.closed is True
     assert opener.timeouts == [2.5]
     assert opener.requests[0].get_header("User-agent") == (
-        "dental-market-analysis/0.1.0"
+        f"dental-market-analysis/{__version__}"
     )
 
     outbound = opener.requests[0].full_url
